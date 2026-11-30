@@ -101,3 +101,37 @@ module test;
     
 //   end
 // endmodule
+// Code your testbench here
+// or browse Examples
+module tb;
+  class parent;
+    int a;
+    int b;
+    function void display();
+      $display("I am inside parent class  and data inside it is %0d and %0d",a,b);
+      
+    endfunction
+  endclass
+  
+  class child extends parent;
+    int c;
+    int d;
+    function void display();
+         $display("I am inside child class  and data inside it is %0d and %0d and %0d and %0d ",a,b,c,d);
+      
+     endfunction
+    
+  endclass
+  initial begin
+    parent p1;
+    child c1;
+    p1 = new();
+    c1 = new();
+    p1.a = 10;
+    p1.b = 20;
+    p1 = c1;
+    c1.display();
+    
+//     c1 = p1;
+  end
+endmodule

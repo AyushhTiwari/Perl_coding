@@ -1,0 +1,77 @@
+// Code your design here
+module decoder_ram(input clk,rst,we,re,
+                   input wire[6:0]addr,
+                   input wire[7:0]wdata,
+                   output reg[7:0]rdata,
+                   output reg valid);
+  
+  integer i;
+  wire [3:0] cs;//one hot encoding
+  
+  
+  wire [4:0] word_addr;
+
+  assign word_addr = addr[4:0];//address in that particular block
+  
+  assign cs[0] = (addr[6:5] == 2'b00);//chip select cs =4'b0001
+  assign cs[1] = (addr[6:5] == 2'b01);//cs =4'b0010
+  assign cs[2] = (addr[6:5] == 2'b10);//cs =4'b0100
+  assign cs[3] = (addr[6:5] == 2'b11);//cs =4'b1000
+
+  //declaring 4 memory blocks of 32 bytes each
+  
+  reg [7:0]mem_block0[0:31];
+  reg [7:0]mem_block1[0:31];
+  reg [7:0]mem_block2[0:31];
+  reg [7:0]mem_block3[0:31];
+
+  // write logic starts here
+  
+  always@(posedge clk or negedge rst)
+    begin
+      if(!rst)//when reset is low, clear all the memory blocks
+        begin
+          
+          for(i=0;i<32;i = i+1)
+            begin
+              mem_block0[i] = 0;
+              mem_block1[i] = 0;
+              mem_block2[i] = 0;
+              mem_block3[i] = 0;
+            end 
+         end 
+      else
+        begin
+          if(we) begin// write logic
+            case(cs)
+              4'b0001 : mem_block0[word_addr] <= wdata;
+              4'b0010 : mem_block1[word_addr] <= wdata;
+              4'b0100 : mem_block2[word_addr] <= wdata;
+              4'b1000 : mem_block3[word_addr] <= wdata;
+            endcase
+            end
+      
+      end
+      end
+
+      // read logic starts here
+          
+          always@(posedge clk or negedge rst) 
+          begin
+            if(!rst)
+              begin
+                rdata <= 8'h0;
+                valid <= 'b0;
+              end
+            else if(re) begin
+              case(cs)
+                4'b0001 : rdata <= mem_block0[word_addr];
+                4'b0010 : rdata <= mem_block1[word_addr];
+                4'b0100 : rdata <= mem_block2[word_addr];
+                4'b1000 : rdata <= mem_block3[word_addr];
+                default : rdata <= 0;
+              endcase
+
+          end
+          end
+  endmodule  
